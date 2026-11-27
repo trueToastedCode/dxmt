@@ -396,6 +396,7 @@ struct DXMTTSDispatchMarshal {
 
     if (task.end_of_command)
       break;
+    index++;
   };
 }
 
@@ -429,6 +430,7 @@ struct DXMTGSDispatchMarshal {
 
     if (task.end_of_command)
       break;
+    index++;
   };
 }
 
