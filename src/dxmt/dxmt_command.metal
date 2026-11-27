@@ -383,7 +383,7 @@ struct DXMTTSDispatchMarshal {
     device DXMTDispatchArguments& output = task.dispatch_arguments_out;
 
     uint patch_count_per_instance = task.draw_arguments.x / (uint)task.control_point_count;
-    uint x = (patch_count_per_instance - 1) / task.patch_per_group + 1;
+    uint x = patch_count_per_instance ? (patch_count_per_instance - 1) / task.patch_per_group + 1 : 0;
     if (x * task.draw_arguments.y > task.max_object_threadgroups) {
       output.x = 0;
       output.y = 0;
@@ -416,7 +416,7 @@ struct DXMTGSDispatchMarshal {
 
     device DXMTDispatchArguments& output = task.dispatch_arguments_out;
 
-    uint x = (task.draw_arguments.x - 1) / task.vertex_count_per_warp + 1;
+    uint x = task.draw_arguments.x ? (task.draw_arguments.x - 1) / task.vertex_count_per_warp + 1 : 0;
     if (x * task.draw_arguments.y > task.max_object_threadgroups) {
       output.x = 0;
       output.y = 0;

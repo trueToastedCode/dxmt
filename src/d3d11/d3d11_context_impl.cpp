@@ -1240,6 +1240,10 @@ public:
   Draw(UINT VertexCount, UINT StartVertexLocation) override {
     std::lock_guard<mutex_t> lock(mutex);
 
+    // A no-op in D3D11. Must not reach GeometryDraw(): (VertexCount - 1) would underflow to ~134M object
+    // threadgroups, and the command buffer fails with kIOGPUCommandBufferCallbackErrorOutOfMemory.
+    if (!VertexCount)
+      return;
     WMTPrimitiveType Primitive;
     uint32_t ControlPointCount;
     if(!to_metal_primitive_type(state_.InputAssembler.Topology, Primitive, ControlPointCount))
@@ -1314,6 +1318,8 @@ public:
       override {
     std::lock_guard<mutex_t> lock(mutex);
 
+    if (!VertexCountPerInstance) // see Draw()
+      return;
     WMTPrimitiveType Primitive;
     uint32_t ControlPointCount;
     if (!to_metal_primitive_type(state_.InputAssembler.Topology, Primitive, ControlPointCount))
@@ -1411,6 +1417,8 @@ public:
       auto PatchCountPerInstance = VertexCountPerInstance / NumControlPoint;
       auto PatchPerGroup = 32 / enc.tess_threads_per_patch;
       auto ThreadsPerPatch = enc.tess_threads_per_patch;
+      if (!PatchCountPerInstance)
+        return; // fewer vertices than one patch: nothing to draw (and the count below would underflow)
       auto PatchPerObjectInstance = (PatchCountPerInstance - 1) / PatchPerGroup + 1;
 
       if (PatchPerObjectInstance * InstanceCount > max_object_threadgroups) {
@@ -1452,6 +1460,8 @@ public:
       auto PatchCountPerInstance = IndexCountPerInstance / NumControlPoint;
       auto PatchPerGroup = 32 / enc.tess_threads_per_patch;
       auto ThreadsPerPatch = enc.tess_threads_per_patch;
+      if (!PatchCountPerInstance)
+        return; // fewer vertices than one patch: nothing to draw (and the count below would underflow)
       auto PatchPerObjectInstance = (PatchCountPerInstance - 1) / PatchPerGroup + 1;
 
       if (PatchPerObjectInstance * InstanceCount > max_object_threadgroups) {
